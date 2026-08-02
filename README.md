@@ -70,6 +70,38 @@ requiring a real mail account. Swap in the SMTP backend (see the
 commented-out guidance in `NewsApp/settings.py`) and load real
 credentials from the environment to send actual emails.
 
+## Docker
+
+The image runs against SQLite (self-contained, no separate database
+service required):
+
+```bash
+docker build -t newsapp .
+docker run -p 8000:8000 newsapp
+```
+
+Then visit `http://localhost:8000/`. The container applies migrations
+and seeds the Reader/Editor/Journalist groups on startup, so it's ready
+to use immediately - create a superuser in a second terminal if you
+need `/admin/` access:
+
+```bash
+docker exec -it <container_id> python manage.py createsuperuser
+```
+
+## Documentation
+
+API reference generated from the project's docstrings lives in
+[`docs/build/html/index.html`](docs/build/html/index.html) - open it
+directly in a browser, no build step required. To regenerate it after
+changing docstrings:
+
+```bash
+source venv/bin/activate
+pip install sphinx
+USE_SQLITE=1 python -m sphinx -b html docs/source docs/build/html
+```
+
 ## Running the tests
 
 ```bash
@@ -92,6 +124,16 @@ news/                the app: models, views, forms, admin, signals,
 templates/            all HTML templates (base.html + templates/news/)
 Planning/             design write-up (requirements, ERD/normalization,
                       security, UI/UX, API design)
+docs/                 Sphinx source (docs/source) and built HTML docs
+                      (docs/build/html)
+Dockerfile             self-contained (SQLite) container image
 requirements.txt
 run_dev.sh             convenience script: runs the dev server on SQLite
 ```
+
+## Environment variables / secrets
+
+No secrets are committed to this repo - `DB_PASSWORD` and friends are
+read from the environment (see **Database** above) and `.env` is
+git-ignored. Acquire your own MariaDB credentials and export them
+yourself; don't commit them.
