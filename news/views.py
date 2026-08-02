@@ -1,3 +1,5 @@
+"""Server-rendered views for the news app (registration, articles, review, newsletters)."""
+
 from django.contrib import messages
 from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required, permission_required
@@ -12,6 +14,7 @@ from .models import Article, Newsletter, Publisher
 
 
 def register(request):
+    """Sign up a new reader/journalist and log them in immediately."""
     if request.method == 'POST':
         form = RegisterForm(request.POST)
         if form.is_valid():
@@ -53,6 +56,8 @@ class MyFeedView(LoginRequiredMixin, ListView):
 
 
 class ArticleDetailView(LoginRequiredMixin, UserPassesTestMixin, DetailView):
+    """A single article, visible once approved or to its author/editors/staff."""
+
     model = Article
     template_name = 'news/article_detail.html'
     context_object_name = 'article'
@@ -64,6 +69,8 @@ class ArticleDetailView(LoginRequiredMixin, UserPassesTestMixin, DetailView):
 
 
 class ArticleCreateView(LoginRequiredMixin, UserPassesTestMixin, CreateView):
+    """Lets a journalist submit a new article for editorial review."""
+
     model = Article
     form_class = ArticleForm
     template_name = 'news/article_form.html'
@@ -86,6 +93,7 @@ class ArticleCreateView(LoginRequiredMixin, UserPassesTestMixin, CreateView):
 @login_required
 @permission_required('news.change_article', raise_exception=True)
 def pending_review(request):
+    """List unapproved articles for editors to review."""
     articles = Article.objects.filter(approved=False)
     return render(request, 'news/pending_review.html', {'articles': articles})
 
@@ -93,6 +101,7 @@ def pending_review(request):
 @login_required
 @permission_required('news.change_article', raise_exception=True)
 def approve_article(request, pk):
+    """Mark an article approved, triggering the notification signal on save."""
     if not request.user.is_editor():
         messages.error(request, 'Only editors may approve articles.')
         return redirect('news:pending_review')
@@ -107,18 +116,24 @@ def approve_article(request, pk):
 
 
 class NewsletterListView(LoginRequiredMixin, ListView):
+    """All newsletters, newest first."""
+
     model = Newsletter
     template_name = 'news/newsletter_list.html'
     context_object_name = 'newsletters'
 
 
 class NewsletterDetailView(LoginRequiredMixin, DetailView):
+    """A single newsletter and the articles bundled into it."""
+
     model = Newsletter
     template_name = 'news/newsletter_detail.html'
     context_object_name = 'newsletter'
 
 
 class NewsletterCreateView(LoginRequiredMixin, UserPassesTestMixin, CreateView):
+    """Lets a journalist or editor assemble a newsletter from existing articles."""
+
     model = Newsletter
     form_class = NewsletterForm
     template_name = 'news/newsletter_form.html'
@@ -139,6 +154,7 @@ class NewsletterCreateView(LoginRequiredMixin, UserPassesTestMixin, CreateView):
 
 @login_required
 def manage_subscriptions(request):
+    """Let a reader choose which publishers/journalists appear in their feed."""
     if not request.user.is_reader():
         messages.error(request, 'Only readers have subscriptions.')
         return redirect('news:home')
