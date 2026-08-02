@@ -1,3 +1,5 @@
+"""DRF viewsets backing the JWT-authenticated REST API under /api/."""
+
 from django.db.models import Q
 from django.utils import timezone
 from rest_framework import generics, permissions, viewsets
@@ -15,6 +17,8 @@ from .serializers import (
 
 
 class ArticleViewSet(viewsets.ModelViewSet):
+    """CRUD for articles; only approved articles are visible when listing."""
+
     serializer_class = ArticleSerializer
     permission_classes = [ArticlePermission]
 
@@ -48,12 +52,16 @@ class ArticleViewSet(viewsets.ModelViewSet):
 
 
 class PublisherViewSet(viewsets.ReadOnlyModelViewSet):
+    """Read-only listing of publishers for any authenticated user."""
+
     queryset = Publisher.objects.all()
     serializer_class = PublisherSerializer
     permission_classes = [permissions.IsAuthenticated]
 
 
 class NewsletterViewSet(viewsets.ModelViewSet):
+    """CRUD for newsletters, authored by whoever creates them."""
+
     queryset = Newsletter.objects.all()
     serializer_class = NewsletterSerializer
     permission_classes = [NewsletterPermission]
