@@ -1,3 +1,9 @@
+"""URL routes for the JWT-authenticated REST API.
+
+Registers the DRF viewsets from :mod:`news.api_views` on a router and
+adds the JWT token-obtain/refresh endpoints alongside them.
+"""
+
 from rest_framework.routers import DefaultRouter
 from rest_framework_simplejwt.views import TokenObtainPairView, TokenRefreshView
 
