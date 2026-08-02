@@ -1,3 +1,5 @@
+"""Forms for user registration, article submission, and newsletter creation."""
+
 from django import forms
 from django.contrib.auth.forms import UserCreationForm
 
@@ -23,6 +25,8 @@ class RegisterForm(UserCreationForm):
 
 
 class ArticleForm(forms.ModelForm):
+    """Article submission form, restricting publisher choices to the author's own."""
+
     class Meta:
         model = Article
         fields = ('title', 'content', 'publisher')
@@ -35,6 +39,8 @@ class ArticleForm(forms.ModelForm):
 
 
 class NewsletterForm(forms.ModelForm):
+    """Newsletter creation form, restricting article choices to approved ones."""
+
     class Meta:
         model = Newsletter
         fields = ('title', 'description', 'articles')
