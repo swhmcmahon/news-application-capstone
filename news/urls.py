@@ -1,3 +1,5 @@
+"""URL routes for the server-rendered (non-API) views in the news app."""
+
 from django.contrib.auth import views as auth_views
 from django.urls import path
 
