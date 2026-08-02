@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Review queue - NewsApp{% endblock %}
+{% block content %}
+<h1>Pending review</h1>
+{% for article in articles %}
+<article class="card">
+    <h3><a href="{% url 'news:article_detail' article.pk %}">{{ article.title }}</a></h3>
+    <p class="meta">
+        By {{ article.author.username }}
+        {% if article.publisher %}for {{ article.publisher.name }}{% endif %}
+        · submitted {{ article.created_at|date:"d M Y" }}
+    </p>
+    <p>{{ article.content|truncatewords:40 }}</p>
+    <form class="inline" method="post" action="{% url 'news:approve_article' article.pk %}">
+        {% csrf_token %}
+        <button type="submit">Approve &amp; publish</button>
+    </form>
+</article>
+{% empty %}
+<p class="empty">Nothing waiting for review.</p>
+{% endfor %}
+{% endblock %}

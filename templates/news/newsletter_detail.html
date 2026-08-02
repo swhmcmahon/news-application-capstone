@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}{{ newsletter.title }} - NewsApp{% endblock %}
+{% block content %}
+<h1>{{ newsletter.title }}</h1>
+<p class="meta">By {{ newsletter.author.username }} · {{ newsletter.created_at|date:"d M Y" }}</p>
+<p>{{ newsletter.description|linebreaks }}</p>
+<h2>Articles</h2>
+{% for article in newsletter.articles.all %}
+<article class="card">
+    <h3><a href="{% url 'news:article_detail' article.pk %}">{{ article.title }}</a></h3>
+    <p class="meta">By {{ article.author.username }}</p>
+</article>
+{% empty %}
+<p class="empty">No articles in this newsletter yet.</p>
+{% endfor %}
+{% endblock %}

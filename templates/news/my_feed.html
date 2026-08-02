@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}My feed - NewsApp{% endblock %}
+{% block content %}
+<h1>My feed</h1>
+<p class="meta">Articles from publishers and journalists you subscribe to. Manage this on the <a href="{% url 'news:subscriptions' %}">subscriptions</a> page.</p>
+{% for article in articles %}
+<article class="card">
+    <h3><a href="{% url 'news:article_detail' article.pk %}">{{ article.title }}</a></h3>
+    <p class="meta">
+        By {{ article.author.username }}
+        {% if article.publisher %}for {{ article.publisher.name }}{% endif %}
+        · {{ article.created_at|date:"d M Y" }}
+    </p>
+    <p>{{ article.content|truncatewords:40 }}</p>
+</article>
+{% empty %}
+<p class="empty">Nothing here yet - subscribe to a publisher or journalist to see their articles.</p>
+{% endfor %}
+{% endblock %}

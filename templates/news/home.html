@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}All articles - NewsApp{% endblock %}
+{% block content %}
+<h1>Latest articles</h1>
+{% for article in articles %}
+<article class="card">
+    <h3><a href="{% url 'news:article_detail' article.pk %}">{{ article.title }}</a></h3>
+    <p class="meta">
+        By {{ article.author.username }}
+        {% if article.publisher %}for {{ article.publisher.name }}{% endif %}
+        · {{ article.created_at|date:"d M Y" }}
+    </p>
+    <p>{{ article.content|truncatewords:40 }}</p>
+</article>
+{% empty %}
+<p class="empty">No approved articles yet.</p>
+{% endfor %}
+{% endblock %}

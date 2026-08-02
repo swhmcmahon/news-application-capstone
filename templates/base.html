@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}NewsApp{% endblock %}</title>
+    <style>
+        :root { color-scheme: light dark; }
+        body { font-family: system-ui, sans-serif; max-width: 860px; margin: 0 auto; padding: 1rem 1.5rem 3rem; line-height: 1.5; }
+        nav { display: flex; gap: 1rem; align-items: center; flex-wrap: wrap; padding: 1rem 0; border-bottom: 1px solid #8884; margin-bottom: 1.5rem; }
+        nav a { text-decoration: none; font-weight: 600; }
+        nav .spacer { flex: 1; }
+        .badge { font-size: 0.75rem; padding: 0.15rem 0.5rem; border-radius: 999px; background: #4448; }
+        article.card { border: 1px solid #8884; border-radius: 8px; padding: 1rem 1.25rem; margin-bottom: 1rem; }
+        article.card h3 { margin-top: 0; }
+        .meta { font-size: 0.85rem; opacity: 0.7; }
+        form.inline { display: inline; }
+        .messages { list-style: none; padding: 0; }
+        .messages li { padding: 0.5rem 1rem; border-radius: 6px; margin-bottom: 0.5rem; background: #4488; }
+        label { display: block; margin-top: 0.75rem; font-weight: 600; }
+        input, textarea, select { width: 100%; padding: 0.4rem; margin-top: 0.25rem; box-sizing: border-box; }
+        button, input[type=submit] { width: auto; margin-top: 1rem; padding: 0.5rem 1.25rem; cursor: pointer; }
+        .empty { opacity: 0.7; font-style: italic; }
+    </style>
+</head>
+<body>
+<nav>
+    <a href="{% url 'news:home' %}">NewsApp</a>
+    {% if user.is_authenticated %}
+        <a href="{% url 'news:home' %}">All articles</a>
+        {% if user.is_reader %}<a href="{% url 'news:my_feed' %}">My feed</a>{% endif %}
+        <a href="{% url 'news:newsletter_list' %}">Newsletters</a>
+        {% if user.is_journalist %}<a href="{% url 'news:article_create' %}">Write article</a>{% endif %}
+        {% if user.is_journalist or user.is_editor %}<a href="{% url 'news:newsletter_create' %}">New newsletter</a>{% endif %}
+        {% if user.is_editor %}<a href="{% url 'news:pending_review' %}">Review queue</a>{% endif %}
+        {% if user.is_reader %}<a href="{% url 'news:subscriptions' %}">Subscriptions</a>{% endif %}
+        <span class="spacer"></span>
+        <span class="badge">{{ user.username }} · {{ user.get_role_display }}</span>
+        <form class="inline" method="post" action="{% url 'news:logout' %}">
+            {% csrf_token %}
+            <button type="submit">Log out</button>
+        </form>
+    {% else %}
+        <span class="spacer"></span>
+        <a href="{% url 'news:login' %}">Log in</a>
+        <a href="{% url 'news:register' %}">Register</a>
+    {% endif %}
+</nav>
+
+{% if messages %}
+<ul class="messages">
+    {% for message in messages %}<li>{{ message }}</li>{% endfor %}
+</ul>
+{% endif %}
+
+{% block content %}{% endblock %}
+</body>
+</html>

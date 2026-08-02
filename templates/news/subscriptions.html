@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Subscriptions - NewsApp{% endblock %}
+{% block content %}
+<h1>Manage subscriptions</h1>
+<form method="post">
+    {% csrf_token %}
+    <label>Publishers</label>
+    {% for publisher in publishers %}
+    <div>
+        <input type="checkbox" name="publishers" value="{{ publisher.pk }}" id="pub{{ publisher.pk }}"
+               {% if publisher.pk in subscribed_publisher_ids %}checked{% endif %}>
+        <label for="pub{{ publisher.pk }}" style="display:inline;font-weight:normal;">{{ publisher.name }}</label>
+    </div>
+    {% empty %}
+    <p class="empty">No publishers yet.</p>
+    {% endfor %}
+
+    <label>Journalists</label>
+    {% for journalist in journalists %}
+    <div>
+        <input type="checkbox" name="journalists" value="{{ journalist.pk }}" id="jour{{ journalist.pk }}"
+               {% if journalist.pk in subscribed_journalist_ids %}checked{% endif %}>
+        <label for="jour{{ journalist.pk }}" style="display:inline;font-weight:normal;">{{ journalist.username }}</label>
+    </div>
+    {% empty %}
+    <p class="empty">No independent journalists yet.</p>
+    {% endfor %}
+
+    <button type="submit">Save subscriptions</button>
+</form>
+{% endblock %}

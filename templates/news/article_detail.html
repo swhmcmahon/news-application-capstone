@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}{{ article.title }} - NewsApp{% endblock %}
+{% block content %}
+<article>
+    <h1>{{ article.title }}</h1>
+    <p class="meta">
+        By {{ article.author.username }}
+        {% if article.publisher %}for {{ article.publisher.name }}{% endif %}
+        · {{ article.created_at|date:"d M Y" }}
+        {% if not article.approved %}· <strong>awaiting editorial review</strong>{% endif %}
+    </p>
+    <p>{{ article.content|linebreaks }}</p>
+</article>
+{% endblock %}
