@@ -13,18 +13,41 @@ UI/UX layout and the REST API design.
 
 ## Setup
 
+The steps below assume a fresh machine and are copy-and-paste friendly.
+
+### 1. Clone the repository
+
+```bash
+git clone <your repo link here>
+cd NewsApp
+```
+
+(The folder created by `git clone` has the same name as the repository -
+replace `NewsApp` above with your repo's actual name if it differs.)
+
+### 2. Create and activate a virtual environment
+
+This creates a `venv/` folder inside the project folder you just `cd`'d
+into.
+
 ```bash
 python3 -m venv venv
 source venv/bin/activate        # Windows: venv\Scripts\activate
+```
+
+### 3. Install dependencies
+
+```bash
 pip install -r requirements.txt
 ```
 
-`mysqlclient` (the MariaDB driver) needs MariaDB's dev headers to build.
-On macOS: `brew install mariadb pkg-config` first. If you just want to
-try the app without those, see the SQLite fallback below - `pip install`
-the rest of `requirements.txt` without `mysqlclient` and it'll still run.
+`mysqlclient` (the MariaDB driver, in `requirements.txt`) needs
+MariaDB's dev headers to build. On macOS: `brew install mariadb
+pkg-config` first. If you just want to try the app without those, see
+the SQLite fallback in the next step - `pip install` the rest of
+`requirements.txt` without `mysqlclient` and it'll still run.
 
-## Database
+### 4. Configure the database
 
 This project is configured for **MariaDB** by default (as required by
 the task). Set these environment variables to match your server:
@@ -37,30 +60,70 @@ export DB_HOST=localhost
 export DB_PORT=3306
 ```
 
-Create the database once, e.g.:
+Then, create the database once, e.g. from the `mysql`/`mariadb` shell:
 
 ```sql
 CREATE DATABASE news_db CHARACTER SET utf8mb4;
 ```
 
 If you just want to try the app out without a MariaDB server running,
-set `USE_SQLITE=1` instead and it will fall back to SQLite automatically
-(`./run_dev.sh` does this for local smoke-testing).
+set `USE_SQLITE=1` instead and skip the two steps above - it will fall
+back to SQLite automatically (`./run_dev.sh` does this for local
+smoke-testing).
 
-## First-time setup
+### 5. Run migrations and set up roles
 
 ```bash
 python3 manage.py makemigrations
 python3 manage.py migrate
 python3 manage.py create_groups      # creates the Reader/Editor/Journalist groups + permissions
-python3 manage.py createsuperuser    # for /admin/ - use this to promote a user to Editor
+python3 manage.py createsuperuser    # for /admin/ - see "Publishers" below for why you need this
+```
+
+### 6. Run the server
+
+```bash
 python3 manage.py runserver
 ```
 
-Then visit `http://127.0.0.1:8000/`. Register as a **Reader** or
-**Journalist**; promote a user to **Editor** from `/admin/` (editors
-carry approval authority, so that role isn't self-service - see
-[Planning/2_design_and_normalization.md](Planning/2_design_and_normalization.md)).
+Then visit `http://127.0.0.1:8000/` and register as a **Reader**,
+**Journalist**, or **Editor** - see
+[Planning/2_design_and_normalization.md](Planning/2_design_and_normalization.md)
+for how role-based permissions are enforced regardless of how the role
+was assigned.
+
+## Publishers: assigning editors and journalists
+
+Creating a **Publisher** and deciding which Editors/Journalists belong
+to it is an admin-only action - the task only requires the *model* to
+support a publisher having multiple editors and journalists
+(`Publisher.editors` / `Publisher.journalists`, both `ManyToManyField`),
+not a self-service page for it, so this is deliberately done through
+Django's built-in admin rather than a custom view. This is also why
+step 5 above has you run `createsuperuser`, even if you don't otherwise
+need `/admin/`.
+
+To set a publisher up:
+
+1. Register the accounts you want to assign first (see step 6 above) -
+   pick **Journalist** or **Editor** as their role. The admin widgets in
+   the next step only list users who already have the matching role.
+2. Log in at `http://127.0.0.1:8000/admin/` with the superuser you
+   created in step 5.
+3. Under **News**, click **Publishers -> Add publisher**.
+4. Give it a name/description, then use the **Editors** and
+   **Journalists** filter boxes to move the relevant users from
+   "Available" to "Chosen".
+5. Save. Those journalists can now select this publisher when writing
+   an article (`news/forms.py::ArticleForm` restricts the publisher
+   dropdown to a journalist's own affiliated publishers), and those
+   editors can review/approve articles project-wide (editorial
+   authority isn't scoped per-publisher - see
+   [Planning/3_security_and_access.md](Planning/3_security_and_access.md)).
+
+You can also promote/demote a user's `role` field from
+`/admin/` -> **Custom users**, which re-syncs their group membership
+automatically (`news/signals.py::sync_role_group`).
 
 ## Email
 
@@ -118,17 +181,21 @@ and failure cases per the task's testing requirements.
 ## Project layout
 
 ```
-NewsApp/            Django project settings/urls
-news/                the app: models, views, forms, admin, signals,
-                      serializers, API views/permissions, tests/
-templates/            all HTML templates (base.html + templates/news/)
-Planning/             design write-up (requirements, ERD/normalization,
-                      security, UI/UX, API design)
-docs/                 Sphinx source (docs/source) and built HTML docs
-                      (docs/build/html)
-Dockerfile             self-contained (SQLite) container image
+NewsApp/               Django project settings/urls
+news/                   the app: models, views, forms, admin, signals,
+                        serializers, API views/permissions, tests/
+news/templates/news/    this app's HTML templates (kept inside the app,
+                        per Django's separation-of-concerns convention -
+                        only base.html lives outside it)
+templates/base.html     the one project-wide template every page
+                        extends (layout/nav shared across the app)
+Planning/               design write-up (requirements, ERD/normalization,
+                        security, UI/UX, API design)
+docs/                   Sphinx source (docs/source) and built HTML docs
+                        (docs/build/html)
+Dockerfile              self-contained (SQLite) container image
 requirements.txt
-run_dev.sh             convenience script: runs the dev server on SQLite
+run_dev.sh              convenience script: runs the dev server on SQLite
 ```
 
 ## Environment variables / secrets
