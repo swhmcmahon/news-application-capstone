@@ -14,7 +14,7 @@ from .models import Article, Newsletter, Publisher
 
 
 def register(request):
-    """Sign up a new reader/journalist and log them in immediately."""
+    """Sign up a new user with their chosen role and log them in immediately."""
     if request.method == 'POST':
         form = RegisterForm(request.POST)
         if form.is_valid():

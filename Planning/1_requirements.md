@@ -2,9 +2,11 @@
 
 ## Functional requirements
 
-1. A visitor can register as a **Reader** or **Journalist**. Editor accounts
-   are created by an existing staff member via `/admin/`, since an editor
-   holds approval authority over other people's work.
+1. A visitor can register as a **Reader**, **Journalist**, or **Editor**.
+   Staff can still promote/demote a user's role via `/admin/` if needed,
+   but self-service registration is open to all three roles so the full
+   workflow (including article review/approval) can be exercised without
+   admin access.
 2. A **Journalist** can write an article, optionally under one of the
    Publishers they're affiliated with. New articles start unapproved.
 3. An **Editor** can see every unapproved article in a review queue and

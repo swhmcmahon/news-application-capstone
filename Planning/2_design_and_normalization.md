@@ -54,10 +54,12 @@ ApprovedArticleLog
   `ArticleSerializer.validate_publisher()` both enforce that the author
   must actually be affiliated with the chosen publisher, so this can't
   be spoofed from a form or the API.
-- **Editors are not self-registered**: `RegisterForm` only offers Reader
-  or Journalist. An editor holds approval authority, so promoting a user
-  to Editor is left to an existing staff member via `/admin/` rather than
-  open self-service.
+- **Editors self-register like any other role**: `RegisterForm` offers
+  Reader, Journalist, and Editor. Editors still hold approval authority
+  over other people's work, but that authority is enforced by the
+  permissions in [3_security_and_access.md](3_security_and_access.md),
+  not by gating who can pick the role at signup - staff can still
+  promote/demote roles via `/admin/` when needed.
 - **Approval is a signal, not inline view logic** (Option 1 from the
   task): a `pre_save`/`post_save` pair on `Article` detects the
   `approved` False -> True transition and fires a custom
