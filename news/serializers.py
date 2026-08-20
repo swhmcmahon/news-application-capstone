@@ -31,7 +31,9 @@ class PublisherSerializer(serializers.ModelSerializer):
 class ArticleSerializer(serializers.ModelSerializer):
     author = serializers.PrimaryKeyRelatedField(read_only=True)
     author_username = serializers.CharField(source='author.username', read_only=True)
-    publisher_name = serializers.CharField(source='publisher.name', read_only=True, default=None)
+    publisher_name = serializers.CharField(
+        source='publisher.name', read_only=True, default=None,
+    )
 
     class Meta:
         model = Article
@@ -48,7 +50,9 @@ class ArticleSerializer(serializers.ModelSerializer):
         if request is not None and attrs.get('approved'):
             user = request.user
             if not (user.is_authenticated and user.is_editor()):
-                raise serializers.ValidationError({'approved': 'Only editors can approve articles.'})
+                raise serializers.ValidationError(
+                    {'approved': 'Only editors can approve articles.'}
+                )
         return attrs
 
     def validate_publisher(self, publisher):
@@ -56,7 +60,8 @@ class ArticleSerializer(serializers.ModelSerializer):
         request = self.context.get('request')
         if publisher is not None and request is not None:
             user = request.user
-            if user.is_authenticated and not publisher.journalists.filter(pk=user.pk).exists():
+            is_affiliated = publisher.journalists.filter(pk=user.pk).exists()
+            if user.is_authenticated and not is_affiliated:
                 raise serializers.ValidationError(
                     'You must be affiliated with this publisher to post under it.'
                 )

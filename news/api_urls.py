@@ -9,7 +9,9 @@ from rest_framework_simplejwt.views import TokenObtainPairView, TokenRefreshView
 
 from django.urls import include, path
 
-from .api_views import ApprovedArticleLogView, ArticleViewSet, NewsletterViewSet, PublisherViewSet
+from .api_views import (
+    ApprovedArticleLogView, ArticleViewSet, NewsletterViewSet, PublisherViewSet,
+)
 
 app_name = 'news_api'
 

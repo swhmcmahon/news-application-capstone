@@ -29,7 +29,9 @@ class ArticleViewSet(viewsets.ModelViewSet):
 
     @action(detail=False, methods=['get'])
     def subscribed(self, request):
-        """GET /api/articles/subscribed/ - approved articles from this reader's subscriptions."""
+        """GET /api/articles/subscribed/ - approved articles from this
+        reader's subscriptions.
+        """
         user = request.user
         queryset = Article.objects.filter(approved=True).filter(
             Q(author__in=user.subscriptions_journalists.all())

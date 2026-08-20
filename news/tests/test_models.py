@@ -12,16 +12,22 @@ class RoleGroupSyncTests(TestCase):
         call_command('create_groups')
 
     def test_new_reader_is_added_to_reader_group(self):
-        user = CustomUser.objects.create_user(username='r1', password='pw', role=CustomUser.Role.READER)
+        user = CustomUser.objects.create_user(
+            username='r1', password='pw', role=CustomUser.Role.READER,
+        )
         self.assertTrue(user.groups.filter(name='Reader').exists())
         self.assertFalse(user.groups.filter(name='Journalist').exists())
 
     def test_new_journalist_is_added_to_journalist_group(self):
-        user = CustomUser.objects.create_user(username='j1', password='pw', role=CustomUser.Role.JOURNALIST)
+        user = CustomUser.objects.create_user(
+            username='j1', password='pw', role=CustomUser.Role.JOURNALIST,
+        )
         self.assertTrue(user.groups.filter(name='Journalist').exists())
 
     def test_changing_role_moves_user_between_groups(self):
-        user = CustomUser.objects.create_user(username='u1', password='pw', role=CustomUser.Role.READER)
+        user = CustomUser.objects.create_user(
+            username='u1', password='pw', role=CustomUser.Role.READER,
+        )
         self.assertTrue(user.groups.filter(name='Reader').exists())
 
         user.role = CustomUser.Role.EDITOR
@@ -40,7 +46,9 @@ class SubscriptionClearingTests(TestCase):
 
     def test_promoting_a_reader_clears_their_subscriptions(self):
         publisher = Publisher.objects.create(name='Daily Times')
-        reader = CustomUser.objects.create_user(username='r2', password='pw', role=CustomUser.Role.READER)
+        reader = CustomUser.objects.create_user(
+            username='r2', password='pw', role=CustomUser.Role.READER,
+        )
         reader.subscriptions_publishers.add(publisher)
         self.assertEqual(reader.subscriptions_publishers.count(), 1)
 
@@ -51,7 +59,9 @@ class SubscriptionClearingTests(TestCase):
 
     def test_reader_keeps_their_subscriptions(self):
         publisher = Publisher.objects.create(name='Weekly News')
-        reader = CustomUser.objects.create_user(username='r3', password='pw', role=CustomUser.Role.READER)
+        reader = CustomUser.objects.create_user(
+            username='r3', password='pw', role=CustomUser.Role.READER,
+        )
         reader.subscriptions_publishers.add(publisher)
 
         reader.email = 'r3@example.com'

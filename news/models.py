@@ -141,7 +141,9 @@ class ApprovedArticleLog(models.Model):
     these rows).
     """
 
-    article = models.ForeignKey(Article, on_delete=models.CASCADE, related_name='approval_logs')
+    article = models.ForeignKey(
+        Article, on_delete=models.CASCADE, related_name='approval_logs',
+    )
     logged_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:

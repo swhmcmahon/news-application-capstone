@@ -54,7 +54,9 @@ def sync_role_group(sender, instance, **kwargs):
 @receiver(pre_save, sender=Article)
 def _cache_previous_approval_state(sender, instance, **kwargs):
     if instance.pk:
-        previous = Article.objects.filter(pk=instance.pk).values_list('approved', flat=True).first()
+        previous = Article.objects.filter(pk=instance.pk).values_list(
+            'approved', flat=True
+        ).first()
         instance._previous_approved = bool(previous)
     else:
         instance._previous_approved = False

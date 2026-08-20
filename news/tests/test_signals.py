@@ -82,7 +82,10 @@ class ArticleApprovalSignalTests(TestCase):
         self.assertEqual(len(mail.outbox), 0)
         mock_post.assert_not_called()
 
-    @patch('news.signals.requests.post', side_effect=requests.exceptions.ConnectionError('network down'))
+    @patch(
+        'news.signals.requests.post',
+        side_effect=requests.exceptions.ConnectionError('network down'),
+    )
     def test_a_failed_api_post_does_not_break_approval(self, mock_post):
         # Should not raise, even though the POST fails.
         self.article.approved = True
@@ -95,7 +98,9 @@ class ArticleApprovalSignalTests(TestCase):
         lone_journalist = CustomUser.objects.create_user(
             username='writer2', password='pw', role=CustomUser.Role.JOURNALIST,
         )
-        article = Article.objects.create(title='Quiet story', content='...', author=lone_journalist)
+        article = Article.objects.create(
+            title='Quiet story', content='...', author=lone_journalist,
+        )
         article.approved = True
         article.save()
         self.assertEqual(len(mail.outbox), 0)
@@ -109,11 +114,15 @@ class ApprovedArticleLogEndpointTests(TestCase):
         journalist = CustomUser.objects.create_user(
             username='writer3', password='pw', role=CustomUser.Role.JOURNALIST,
         )
-        cls.article = Article.objects.create(title='Story', content='...', author=journalist)
+        cls.article = Article.objects.create(
+            title='Story', content='...', author=journalist,
+        )
 
     def test_post_creates_a_log_entry_without_authentication(self):
         response = self.client.post(
-            '/api/approved/', {'article': self.article.pk}, content_type='application/json',
+            '/api/approved/',
+            {'article': self.article.pk},
+            content_type='application/json',
         )
         self.assertEqual(response.status_code, 201)
         self.assertEqual(ApprovedArticleLog.objects.count(), 1)

@@ -30,13 +30,18 @@ GROUP_PERMISSIONS = {
 
 
 class Command(BaseCommand):
-    help = 'Creates the Reader, Editor and Journalist groups with their default permissions.'
+    help = (
+        'Creates the Reader, Editor and Journalist groups with their '
+        'default permissions.'
+    )
 
     def handle(self, *args, **options):
         for group_name, perms in GROUP_PERMISSIONS.items():
             group, _ = Group.objects.get_or_create(name=group_name)
             permissions = [
-                Permission.objects.get(content_type__app_label=app_label, codename=codename)
+                Permission.objects.get(
+                    content_type__app_label=app_label, codename=codename,
+                )
                 for app_label, codename in perms
             ]
             group.permissions.set(permissions)
