@@ -98,10 +98,10 @@
 </li>
       <li><a href="news.html#news.models.Article.DoesNotExist">Article.DoesNotExist</a>
 </li>
-  </ul></td>
-  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="news.html#news.models.Article.MultipleObjectsReturned">Article.MultipleObjectsReturned</a>
 </li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="news.html#news.models.Article.NotUpdated">Article.NotUpdated</a>
 </li>
       <li><a href="news.html#news.models.ApprovedArticleLog.article_id">article_id (news.models.ApprovedArticleLog attribute)</a>
@@ -109,6 +109,8 @@
       <li><a href="news.html#news.admin.ArticleAdmin">ArticleAdmin (class in news.admin)</a>
 </li>
       <li><a href="news.html#news.views.ArticleCreateView">ArticleCreateView (class in news.views)</a>
+</li>
+      <li><a href="news.html#news.views.ArticleDeleteView">ArticleDeleteView (class in news.views)</a>
 </li>
       <li><a href="news.html#news.views.ArticleDetailView">ArticleDetailView (class in news.views)</a>
 </li>
@@ -129,6 +131,8 @@
       <li><a href="news.html#news.serializers.ArticleSerializer">ArticleSerializer (class in news.serializers)</a>
 </li>
       <li><a href="news.html#news.serializers.ArticleSerializer.Meta">ArticleSerializer.Meta (class in news.serializers)</a>
+</li>
+      <li><a href="news.html#news.views.ArticleUpdateView">ArticleUpdateView (class in news.views)</a>
 </li>
       <li><a href="news.html#news.api_views.ArticleViewSet">ArticleViewSet (class in news.api_views)</a>
 </li>
@@ -174,6 +178,10 @@
 <h2 id="C">C</h2>
 <table style="width: 100%" class="indextable genindextable"><tr>
   <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="news.html#news.views.can_manage_article">can_manage_article() (in module news.views)</a>
+</li>
+      <li><a href="news.html#news.views.can_manage_newsletter">can_manage_newsletter() (in module news.views)</a>
+</li>
       <li><a href="news.html#news.models.Article.clean">clean() (news.models.Article method)</a>
 </li>
       <li><a href="news.management.commands.html#news.management.commands.create_groups.Command">Command (class in news.management.commands.create_groups)</a>
@@ -292,8 +300,6 @@
         <li><a href="news.html#news.serializers.UserSerializer.Meta.fields">(news.serializers.UserSerializer.Meta attribute)</a>
 </li>
       </ul></li>
-  </ul></td>
-  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="news.html#news.admin.CustomUserAdmin.fieldsets">fieldsets (news.admin.CustomUserAdmin attribute)</a>
 </li>
       <li><a href="news.html#news.admin.NewsletterAdmin.filter_horizontal">filter_horizontal (news.admin.NewsletterAdmin attribute)</a>
@@ -302,18 +308,32 @@
         <li><a href="news.html#news.admin.PublisherAdmin.filter_horizontal">(news.admin.PublisherAdmin attribute)</a>
 </li>
       </ul></li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="news.html#news.models.CustomUser.first_name">first_name (news.models.CustomUser attribute)</a>
 </li>
       <li><a href="news.html#news.views.ArticleCreateView.form_class">form_class (news.views.ArticleCreateView attribute)</a>
 
       <ul>
+        <li><a href="news.html#news.views.ArticleUpdateView.form_class">(news.views.ArticleUpdateView attribute)</a>
+</li>
         <li><a href="news.html#news.views.NewsletterCreateView.form_class">(news.views.NewsletterCreateView attribute)</a>
+</li>
+        <li><a href="news.html#news.views.NewsletterUpdateView.form_class">(news.views.NewsletterUpdateView attribute)</a>
 </li>
       </ul></li>
       <li><a href="news.html#news.views.ArticleCreateView.form_valid">form_valid() (news.views.ArticleCreateView method)</a>
 
       <ul>
+        <li><a href="news.html#news.views.ArticleDeleteView.form_valid">(news.views.ArticleDeleteView method)</a>
+</li>
+        <li><a href="news.html#news.views.ArticleUpdateView.form_valid">(news.views.ArticleUpdateView method)</a>
+</li>
         <li><a href="news.html#news.views.NewsletterCreateView.form_valid">(news.views.NewsletterCreateView method)</a>
+</li>
+        <li><a href="news.html#news.views.NewsletterDeleteView.form_valid">(news.views.NewsletterDeleteView method)</a>
+</li>
+        <li><a href="news.html#news.views.NewsletterUpdateView.form_valid">(news.views.NewsletterUpdateView method)</a>
 </li>
       </ul></li>
   </ul></td>
@@ -322,10 +342,20 @@
 <h2 id="G">G</h2>
 <table style="width: 100%" class="indextable genindextable"><tr>
   <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="news.html#news.views.ArticleDetailView.get_context_data">get_context_data() (news.views.ArticleDetailView method)</a>
+
+      <ul>
+        <li><a href="news.html#news.views.NewsletterDetailView.get_context_data">(news.views.NewsletterDetailView method)</a>
+</li>
+      </ul></li>
       <li><a href="news.html#news.views.ArticleCreateView.get_form_kwargs">get_form_kwargs() (news.views.ArticleCreateView method)</a>
 
       <ul>
+        <li><a href="news.html#news.views.ArticleUpdateView.get_form_kwargs">(news.views.ArticleUpdateView method)</a>
+</li>
         <li><a href="news.html#news.views.NewsletterCreateView.get_form_kwargs">(news.views.NewsletterCreateView method)</a>
+</li>
+        <li><a href="news.html#news.views.NewsletterUpdateView.get_form_kwargs">(news.views.NewsletterUpdateView method)</a>
 </li>
       </ul></li>
       <li><a href="news.html#news.models.Article.get_next_by_created_at">get_next_by_created_at() (news.models.Article method)</a>
@@ -340,14 +370,14 @@
 </li>
       <li><a href="news.html#news.api_views.ApprovedArticleLogView.get_permissions">get_permissions() (news.api_views.ApprovedArticleLogView method)</a>
 </li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="news.html#news.models.Article.get_previous_by_created_at">get_previous_by_created_at() (news.models.Article method)</a>
 
       <ul>
         <li><a href="news.html#news.models.Newsletter.get_previous_by_created_at">(news.models.Newsletter method)</a>
 </li>
       </ul></li>
-  </ul></td>
-  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="news.html#news.models.CustomUser.get_previous_by_date_joined">get_previous_by_date_joined() (news.models.CustomUser method)</a>
 </li>
       <li><a href="news.html#news.models.ApprovedArticleLog.get_previous_by_logged_at">get_previous_by_logged_at() (news.models.ApprovedArticleLog method)</a>
@@ -362,6 +392,12 @@
       </ul></li>
       <li><a href="news.html#news.models.CustomUser.get_role_display">get_role_display() (news.models.CustomUser method)</a>
 </li>
+      <li><a href="news.html#news.views.ArticleUpdateView.get_success_url">get_success_url() (news.views.ArticleUpdateView method)</a>
+
+      <ul>
+        <li><a href="news.html#news.views.NewsletterUpdateView.get_success_url">(news.views.NewsletterUpdateView method)</a>
+</li>
+      </ul></li>
       <li><a href="news.html#news.models.CustomUser.groups">groups (news.models.CustomUser attribute)</a>
 </li>
   </ul></td>
@@ -513,7 +549,11 @@
 </li>
         <li><a href="news.html#news.views.ArticleCreateView.model">(news.views.ArticleCreateView attribute)</a>
 </li>
+        <li><a href="news.html#news.views.ArticleDeleteView.model">(news.views.ArticleDeleteView attribute)</a>
+</li>
         <li><a href="news.html#news.views.ArticleDetailView.model">(news.views.ArticleDetailView attribute)</a>
+</li>
+        <li><a href="news.html#news.views.ArticleUpdateView.model">(news.views.ArticleUpdateView attribute)</a>
 </li>
         <li><a href="news.html#news.views.HomeView.model">(news.views.HomeView attribute)</a>
 </li>
@@ -521,9 +561,13 @@
 </li>
         <li><a href="news.html#news.views.NewsletterCreateView.model">(news.views.NewsletterCreateView attribute)</a>
 </li>
+        <li><a href="news.html#news.views.NewsletterDeleteView.model">(news.views.NewsletterDeleteView attribute)</a>
+</li>
         <li><a href="news.html#news.views.NewsletterDetailView.model">(news.views.NewsletterDetailView attribute)</a>
 </li>
         <li><a href="news.html#news.views.NewsletterListView.model">(news.views.NewsletterListView attribute)</a>
+</li>
+        <li><a href="news.html#news.views.NewsletterUpdateView.model">(news.views.NewsletterUpdateView attribute)</a>
 </li>
       </ul></li>
   </ul></td>
@@ -684,8 +728,6 @@
         <li><a href="news.html#module-news.signals">module</a>
 </li>
       </ul></li>
-  </ul></td>
-  <td style="width: 33%; vertical-align: top;"><ul>
       <li>
     news.urls
 
@@ -693,6 +735,8 @@
         <li><a href="news.html#module-news.urls">module</a>
 </li>
       </ul></li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
       <li>
     news.views
 
@@ -749,6 +793,8 @@
 </li>
       <li><a href="news.html#news.views.NewsletterCreateView">NewsletterCreateView (class in news.views)</a>
 </li>
+      <li><a href="news.html#news.views.NewsletterDeleteView">NewsletterDeleteView (class in news.views)</a>
+</li>
       <li><a href="news.html#news.views.NewsletterDetailView">NewsletterDetailView (class in news.views)</a>
 </li>
       <li><a href="news.html#news.forms.NewsletterForm">NewsletterForm (class in news.forms)</a>
@@ -768,6 +814,8 @@
       <li><a href="news.html#news.serializers.NewsletterSerializer">NewsletterSerializer (class in news.serializers)</a>
 </li>
       <li><a href="news.html#news.serializers.NewsletterSerializer.Meta">NewsletterSerializer.Meta (class in news.serializers)</a>
+</li>
+      <li><a href="news.html#news.views.NewsletterUpdateView">NewsletterUpdateView (class in news.views)</a>
 </li>
       <li><a href="news.html#news.api_views.NewsletterViewSet">NewsletterViewSet (class in news.api_views)</a>
 </li>
@@ -924,7 +972,11 @@
       <li><a href="news.html#news.views.ArticleCreateView.success_url">success_url (news.views.ArticleCreateView attribute)</a>
 
       <ul>
+        <li><a href="news.html#news.views.ArticleDeleteView.success_url">(news.views.ArticleDeleteView attribute)</a>
+</li>
         <li><a href="news.html#news.views.NewsletterCreateView.success_url">(news.views.NewsletterCreateView attribute)</a>
+</li>
+        <li><a href="news.html#news.views.NewsletterDeleteView.success_url">(news.views.NewsletterDeleteView attribute)</a>
 </li>
       </ul></li>
       <li><a href="news.html#news.api_views.ArticleViewSet.suffix">suffix (news.api_views.ArticleViewSet attribute)</a>
@@ -946,7 +998,11 @@
       <li><a href="news.html#news.views.ArticleCreateView.template_name">template_name (news.views.ArticleCreateView attribute)</a>
 
       <ul>
+        <li><a href="news.html#news.views.ArticleDeleteView.template_name">(news.views.ArticleDeleteView attribute)</a>
+</li>
         <li><a href="news.html#news.views.ArticleDetailView.template_name">(news.views.ArticleDetailView attribute)</a>
+</li>
+        <li><a href="news.html#news.views.ArticleUpdateView.template_name">(news.views.ArticleUpdateView attribute)</a>
 </li>
         <li><a href="news.html#news.views.HomeView.template_name">(news.views.HomeView attribute)</a>
 </li>
@@ -954,9 +1010,13 @@
 </li>
         <li><a href="news.html#news.views.NewsletterCreateView.template_name">(news.views.NewsletterCreateView attribute)</a>
 </li>
+        <li><a href="news.html#news.views.NewsletterDeleteView.template_name">(news.views.NewsletterDeleteView attribute)</a>
+</li>
         <li><a href="news.html#news.views.NewsletterDetailView.template_name">(news.views.NewsletterDetailView attribute)</a>
 </li>
         <li><a href="news.html#news.views.NewsletterListView.template_name">(news.views.NewsletterListView attribute)</a>
+</li>
+        <li><a href="news.html#news.views.NewsletterUpdateView.template_name">(news.views.NewsletterUpdateView attribute)</a>
 </li>
       </ul></li>
   </ul></td>
@@ -964,9 +1024,17 @@
       <li><a href="news.html#news.views.ArticleCreateView.test_func">test_func() (news.views.ArticleCreateView method)</a>
 
       <ul>
+        <li><a href="news.html#news.views.ArticleDeleteView.test_func">(news.views.ArticleDeleteView method)</a>
+</li>
         <li><a href="news.html#news.views.ArticleDetailView.test_func">(news.views.ArticleDetailView method)</a>
 </li>
+        <li><a href="news.html#news.views.ArticleUpdateView.test_func">(news.views.ArticleUpdateView method)</a>
+</li>
         <li><a href="news.html#news.views.NewsletterCreateView.test_func">(news.views.NewsletterCreateView method)</a>
+</li>
+        <li><a href="news.html#news.views.NewsletterDeleteView.test_func">(news.views.NewsletterDeleteView method)</a>
+</li>
+        <li><a href="news.html#news.views.NewsletterUpdateView.test_func">(news.views.NewsletterUpdateView method)</a>
 </li>
       </ul></li>
       <li><a href="news.html#news.models.Article.title">title (news.models.Article attribute)</a>
