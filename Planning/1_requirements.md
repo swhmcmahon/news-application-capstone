@@ -9,6 +9,8 @@
    admin access.
 2. A **Journalist** can write an article, optionally under one of the
    Publishers they're affiliated with. New articles start unapproved.
+   Journalists can edit/delete their own articles; Editors can edit/
+   delete any article, through both the web UI and the REST API.
 3. An **Editor** can see every unapproved article in a review queue and
    approve it.
 4. Approving an article:
@@ -19,8 +21,10 @@
 5. A **Reader** can subscribe to publishers and/or individual journalists,
    and view a personalised feed of approved articles from those
    subscriptions, alongside the full list of all approved articles.
-6. Journalists and editors can create and edit **Newsletters** - curated
-   collections of already-approved articles. Readers can view them.
+6. A **Journalist** can create a **Newsletter** - a curated collection of
+   already-approved articles. Journalists (their own) and Editors (any)
+   can edit or delete one; Readers can only view them - matching the
+   group permissions table (Editor has no `add_newsletter` permission).
 7. A third-party client can authenticate with the REST API (JWT) and:
    - list all approved articles;
    - list approved articles from a reader's subscriptions;

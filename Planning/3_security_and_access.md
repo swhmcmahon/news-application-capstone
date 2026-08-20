@@ -41,6 +41,12 @@ check in `news/views.py`; `ArticlePermission`/`NewsletterPermission` in
   - `GET` (retrieve) - the approved article is visible to anyone
     authenticated; an unapproved one only to its author, an editor, or
     staff.
+- **Authorization**: `NewsletterPermission`
+  - `POST` (create) - journalists only, matching the group permissions
+    table above (Editor has no `add_newsletter` permission).
+  - `PUT`/`PATCH`/`DELETE` - editors (any newsletter) or the journalist
+    who wrote it (their own newsletter only).
+  - `GET` - everyone authenticated.
 - `/api/approved/`'s `POST` is intentionally `AllowAny`: it's the
   endpoint our own server calls (via `requests`, from `news/signals.py`)
   to simulate syndicating an approved article externally. It never

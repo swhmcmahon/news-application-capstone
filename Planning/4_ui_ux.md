@@ -9,7 +9,7 @@ so users only ever see actions they're allowed to take:
 | My feed          | Y      | -          | -      |
 | Newsletters      | Y      | Y          | Y      |
 | Write article     | -      | Y          | -      |
-| New newsletter    | -      | Y          | Y      |
+| New newsletter    | -      | Y          | -      |
 | Review queue      | -      | -          | Y      |
 | Subscriptions     | Y      | -          | -      |
 
@@ -21,13 +21,16 @@ Pages:
   (link to Subscriptions).
 - **Article detail** (`/articles/<id>/`) - full text; visible to anyone
   once approved, or to the author/an editor beforehand so a journalist
-  can proofread their own draft.
-- **Write article** (`/articles/new/`) - the publisher dropdown is
-  scoped to the journalist's own affiliations, so they can't accidentally
-  (or deliberately) post under a publication they don't belong to.
+  can proofread their own draft. Shows Edit/Delete links to the article's
+  author or any editor.
+- **Write/edit article** (`/articles/new/`, `/articles/<id>/edit/`) - the
+  publisher dropdown is scoped to the journalist's own affiliations, so
+  they can't accidentally (or deliberately) post under a publication
+  they don't belong to.
 - **Review queue** (`/review/`, editors only) - every unapproved article
   with a one-click "Approve & publish" button.
-- **Newsletters** (`/newsletters/`) - list + detail + create.
+- **Newsletters** (`/newsletters/`) - list + detail + create (journalists
+  only) + edit/delete (the journalist author, or any editor).
 - **Subscriptions** (`/subscriptions/`, readers only) - checkbox list of
   publishers and journalists, current subscriptions pre-checked.
 

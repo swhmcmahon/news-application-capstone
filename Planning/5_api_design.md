@@ -14,7 +14,7 @@ Base path: `/api/`. All endpoints (except the two noted) require
 | PUT/PATCH | `/api/articles/<id>/`       | the author (own article), or any editor | approving (`approved: true`) requires an editor |
 | DELETE | `/api/articles/<id>/`         | the author (own article), or any editor | |
 | GET    | `/api/publishers/`             | any authenticated user        | read-only |
-| GET/POST | `/api/newsletters/`          | GET: anyone; POST: journalists/editors | `author` is `request.user` |
+| GET/POST | `/api/newsletters/`          | GET: anyone; POST: journalists only | `author` is `request.user` |
 | PUT/PATCH/DELETE | `/api/newsletters/<id>/` | the author, or any editor | |
 | GET    | `/api/approved/`               | any authenticated user        | log of articles reported as approved |
 | POST   | `/api/approved/`               | anyone (see [3_security_and_access.md](3_security_and_access.md)) | called by our own approval signal |
