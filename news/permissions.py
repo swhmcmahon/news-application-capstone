@@ -22,7 +22,10 @@ class ArticlePermission(permissions.BasePermission):
     def has_object_permission(self, request, view, obj):
         user = request.user
         if request.method in permissions.SAFE_METHODS:
-            return obj.approved or obj.author_id == user.id or user.is_editor() or user.is_staff
+            return (
+                obj.approved or obj.author_id == user.id
+                or user.is_editor() or user.is_staff
+            )
         if user.is_editor():
             return True
         if user.is_journalist():
@@ -31,13 +34,19 @@ class ArticlePermission(permissions.BasePermission):
 
 
 class NewsletterPermission(permissions.BasePermission):
-    """Readers can only view; journalists/editors can create, edit, delete."""
+    """
+    Readers can only view. Only journalists can create - editors have no
+    add_newsletter permission in the task's group permissions table, so
+    they may edit/delete existing newsletters but not create new ones.
+    """
 
     def has_permission(self, request, view):
         if not request.user or not request.user.is_authenticated:
             return False
         if request.method in permissions.SAFE_METHODS:
             return True
+        if request.method == 'POST':
+            return request.user.is_journalist()
         return request.user.is_journalist() or request.user.is_editor()
 
     def has_object_permission(self, request, view, obj):

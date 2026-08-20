@@ -1,10 +1,10 @@
 {% extends "base.html" %}
-{% block title %}Write article - NewsApp{% endblock %}
+{% block title %}{% if object %}Edit article{% else %}Write article{% endif %} - NewsApp{% endblock %}
 {% block content %}
-<h1>Write a new article</h1>
+<h1>{% if object %}Edit article{% else %}Write a new article{% endif %}</h1>
 <form method="post">
     {% csrf_token %}
     {{ form.as_p }}
-    <button type="submit">Submit for review</button>
+    <button type="submit">{% if object %}Save changes{% else %}Submit for review{% endif %}</button>
 </form>
 {% endblock %}

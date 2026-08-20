@@ -10,5 +10,11 @@
         {% if not article.approved %}· <strong>awaiting editorial review</strong>{% endif %}
     </p>
     <p>{{ article.content|linebreaks }}</p>
+    {% if can_manage %}
+    <p>
+        <a href="{% url 'news:article_edit' article.pk %}">Edit</a>
+        · <a href="{% url 'news:article_delete' article.pk %}">Delete</a>
+    </p>
+    {% endif %}
 </article>
 {% endblock %}

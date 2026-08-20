@@ -1,4 +1,6 @@
-"""Server-rendered views for the news app (registration, articles, review, newsletters)."""
+"""Server-rendered views for the news app: registration, articles,
+review, and newsletters.
+"""
 
 from django.contrib import messages
 from django.contrib.auth import login
@@ -6,11 +8,14 @@ from django.contrib.auth.decorators import login_required, permission_required
 from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
 from django.db.models import Q
 from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse, reverse_lazy
 from django.utils import timezone
-from django.views.generic import CreateView, DetailView, ListView
+from django.views.generic import (
+    CreateView, DeleteView, DetailView, ListView, UpdateView,
+)
 
 from .forms import ArticleForm, NewsletterForm, RegisterForm
-from .models import Article, Newsletter, Publisher
+from .models import Article, CustomUser, Newsletter, Publisher
 
 
 def register(request):
@@ -65,7 +70,15 @@ class ArticleDetailView(LoginRequiredMixin, UserPassesTestMixin, DetailView):
     def test_func(self):
         article = self.get_object()
         user = self.request.user
-        return article.approved or article.author_id == user.id or user.is_editor() or user.is_staff
+        return (
+            article.approved or article.author_id == user.id
+            or user.is_editor() or user.is_staff
+        )
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['can_manage'] = can_manage_article(self.request.user, self.object)
+        return context
 
 
 class ArticleCreateView(LoginRequiredMixin, UserPassesTestMixin, CreateView):
@@ -90,6 +103,49 @@ class ArticleCreateView(LoginRequiredMixin, UserPassesTestMixin, CreateView):
         return super().form_valid(form)
 
 
+def can_manage_article(user, article):
+    """An editor may manage any article; a journalist only their own."""
+    return user.is_editor() or (user.is_journalist() and article.author_id == user.id)
+
+
+class ArticleUpdateView(LoginRequiredMixin, UserPassesTestMixin, UpdateView):
+    """Lets the article's author (journalist) or an editor edit it."""
+
+    model = Article
+    form_class = ArticleForm
+    template_name = 'news/article_form.html'
+
+    def test_func(self):
+        return can_manage_article(self.request.user, self.get_object())
+
+    def get_form_kwargs(self):
+        kwargs = super().get_form_kwargs()
+        kwargs['author'] = self.object.author
+        return kwargs
+
+    def get_success_url(self):
+        return reverse('news:article_detail', args=[self.object.pk])
+
+    def form_valid(self, form):
+        messages.success(self.request, 'Article updated.')
+        return super().form_valid(form)
+
+
+class ArticleDeleteView(LoginRequiredMixin, UserPassesTestMixin, DeleteView):
+    """Lets the article's author (journalist) or an editor delete it."""
+
+    model = Article
+    template_name = 'news/article_confirm_delete.html'
+    success_url = reverse_lazy('news:home')
+
+    def test_func(self):
+        return can_manage_article(self.request.user, self.get_object())
+
+    def form_valid(self, form):
+        messages.success(self.request, 'Article deleted.')
+        return super().form_valid(form)
+
+
 @login_required
 @permission_required('news.change_article', raise_exception=True)
 def pending_review(request):
@@ -110,7 +166,7 @@ def approve_article(request, pk):
         article.approved = True
         article.approved_by = request.user
         article.approved_at = timezone.now()
-        article.save()  # fires the article_approved signal (email + /api/approved/ POST)
+        article.save()  # fires article_approved (email + /api/approved/ POST)
         messages.success(request, f'"{article.title}" approved and published.')
     return redirect('news:pending_review')
 
@@ -130,9 +186,19 @@ class NewsletterDetailView(LoginRequiredMixin, DetailView):
     template_name = 'news/newsletter_detail.html'
     context_object_name = 'newsletter'
 
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['can_manage'] = can_manage_newsletter(self.request.user, self.object)
+        return context
+
 
 class NewsletterCreateView(LoginRequiredMixin, UserPassesTestMixin, CreateView):
-    """Lets a journalist or editor assemble a newsletter from existing articles."""
+    """Lets a journalist assemble a newsletter from existing articles.
+
+    Editors may review/edit/delete newsletters but, per the task's group
+    permissions (Editor has no add_newsletter permission), may not create
+    one - only journalists can.
+    """
 
     model = Newsletter
     form_class = NewsletterForm
@@ -140,7 +206,7 @@ class NewsletterCreateView(LoginRequiredMixin, UserPassesTestMixin, CreateView):
     success_url = '/newsletters/'
 
     def test_func(self):
-        return self.request.user.is_journalist() or self.request.user.is_editor()
+        return self.request.user.is_journalist()
 
     def get_form_kwargs(self):
         kwargs = super().get_form_kwargs()
@@ -152,6 +218,51 @@ class NewsletterCreateView(LoginRequiredMixin, UserPassesTestMixin, CreateView):
         return super().form_valid(form)
 
 
+def can_manage_newsletter(user, newsletter):
+    """An editor may manage any newsletter; a journalist only their own."""
+    return user.is_editor() or (
+        user.is_journalist() and newsletter.author_id == user.id
+    )
+
+
+class NewsletterUpdateView(LoginRequiredMixin, UserPassesTestMixin, UpdateView):
+    """Lets the newsletter's author (journalist) or an editor edit it."""
+
+    model = Newsletter
+    form_class = NewsletterForm
+    template_name = 'news/newsletter_form.html'
+
+    def test_func(self):
+        return can_manage_newsletter(self.request.user, self.get_object())
+
+    def get_form_kwargs(self):
+        kwargs = super().get_form_kwargs()
+        kwargs['author'] = self.object.author
+        return kwargs
+
+    def get_success_url(self):
+        return reverse('news:newsletter_detail', args=[self.object.pk])
+
+    def form_valid(self, form):
+        messages.success(self.request, 'Newsletter updated.')
+        return super().form_valid(form)
+
+
+class NewsletterDeleteView(LoginRequiredMixin, UserPassesTestMixin, DeleteView):
+    """Lets the newsletter's author (journalist) or an editor delete it."""
+
+    model = Newsletter
+    template_name = 'news/newsletter_confirm_delete.html'
+    success_url = reverse_lazy('news:newsletter_list')
+
+    def test_func(self):
+        return can_manage_newsletter(self.request.user, self.get_object())
+
+    def form_valid(self, form):
+        messages.success(self.request, 'Newsletter deleted.')
+        return super().form_valid(form)
+
+
 @login_required
 def manage_subscriptions(request):
     """Let a reader choose which publishers/journalists appear in their feed."""
@@ -160,7 +271,7 @@ def manage_subscriptions(request):
         return redirect('news:home')
 
     publishers = Publisher.objects.all()
-    journalists = type(request.user).objects.filter(role='journalist')
+    journalists = CustomUser.objects.filter(role=CustomUser.Role.JOURNALIST)
 
     if request.method == 'POST':
         request.user.subscriptions_publishers.set(request.POST.getlist('publishers'))
@@ -168,9 +279,15 @@ def manage_subscriptions(request):
         messages.success(request, 'Subscriptions updated.')
         return redirect('news:subscriptions')
 
+    subscribed_publisher_ids = set(
+        request.user.subscriptions_publishers.values_list('id', flat=True)
+    )
+    subscribed_journalist_ids = set(
+        request.user.subscriptions_journalists.values_list('id', flat=True)
+    )
     return render(request, 'news/subscriptions.html', {
         'publishers': publishers,
         'journalists': journalists,
-        'subscribed_publisher_ids': set(request.user.subscriptions_publishers.values_list('id', flat=True)),
-        'subscribed_journalist_ids': set(request.user.subscriptions_journalists.values_list('id', flat=True)),
+        'subscribed_publisher_ids': subscribed_publisher_ids,
+        'subscribed_journalist_ids': subscribed_journalist_ids,
     })

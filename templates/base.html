@@ -31,7 +31,7 @@
         {% if user.is_reader %}<a href="{% url 'news:my_feed' %}">My feed</a>{% endif %}
         <a href="{% url 'news:newsletter_list' %}">Newsletters</a>
         {% if user.is_journalist %}<a href="{% url 'news:article_create' %}">Write article</a>{% endif %}
-        {% if user.is_journalist or user.is_editor %}<a href="{% url 'news:newsletter_create' %}">New newsletter</a>{% endif %}
+        {% if user.is_journalist %}<a href="{% url 'news:newsletter_create' %}">New newsletter</a>{% endif %}
         {% if user.is_editor %}<a href="{% url 'news:pending_review' %}">Review queue</a>{% endif %}
         {% if user.is_reader %}<a href="{% url 'news:subscriptions' %}">Subscriptions</a>{% endif %}
         <span class="spacer"></span>

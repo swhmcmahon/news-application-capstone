@@ -13,4 +13,10 @@
 {% empty %}
 <p class="empty">No articles in this newsletter yet.</p>
 {% endfor %}
+{% if can_manage %}
+<p>
+    <a href="{% url 'news:newsletter_edit' newsletter.pk %}">Edit</a>
+    · <a href="{% url 'news:newsletter_delete' newsletter.pk %}">Delete</a>
+</p>
+{% endif %}
 {% endblock %}

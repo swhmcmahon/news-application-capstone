@@ -17,10 +17,12 @@ class AuthenticatedAPITestCase(APITestCase):
         cls.other_publisher = Publisher.objects.create(name='Rival Post')
 
         cls.journalist = CustomUser.objects.create_user(
-            username='journalist1', password='pw123456', role=CustomUser.Role.JOURNALIST,
+            username='journalist1', password='pw123456',
+            role=CustomUser.Role.JOURNALIST,
         )
         cls.other_journalist = CustomUser.objects.create_user(
-            username='journalist2', password='pw123456', role=CustomUser.Role.JOURNALIST,
+            username='journalist2', password='pw123456',
+            role=CustomUser.Role.JOURNALIST,
         )
         cls.publisher.journalists.add(cls.journalist)
 
@@ -32,27 +34,34 @@ class AuthenticatedAPITestCase(APITestCase):
         )
 
     def authenticate(self, user):
-        response = self.client.post('/api/token/', {'username': user.username, 'password': 'pw123456'})
+        response = self.client.post(
+            '/api/token/', {'username': user.username, 'password': 'pw123456'},
+        )
         self.assertEqual(response.status_code, status.HTTP_200_OK, response.data)
         self.client.credentials(HTTP_AUTHORIZATION=f"Bearer {response.data['access']}")
 
 
 class TokenAuthTests(AuthenticatedAPITestCase):
     def test_obtaining_a_token_with_valid_credentials_succeeds(self):
-        response = self.client.post('/api/token/', {'username': 'reader1', 'password': 'pw123456'})
+        response = self.client.post(
+            '/api/token/', {'username': 'reader1', 'password': 'pw123456'},
+        )
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         self.assertIn('access', response.data)
         self.assertIn('refresh', response.data)
 
     def test_obtaining_a_token_with_wrong_password_fails(self):
-        response = self.client.post('/api/token/', {'username': 'reader1', 'password': 'wrong'})
+        response = self.client.post(
+            '/api/token/', {'username': 'reader1', 'password': 'wrong'},
+        )
         self.assertEqual(response.status_code, status.HTTP_401_UNAUTHORIZED)
 
 
 class ArticleListAndRetrieveTests(AuthenticatedAPITestCase):
     def setUp(self):
         self.approved = Article.objects.create(
-            title='Approved story', content='...', author=self.journalist, approved=True,
+            title='Approved story', content='...',
+            author=self.journalist, approved=True,
         )
         self.unapproved = Article.objects.create(
             title='Draft story', content='...', author=self.journalist, approved=False,
@@ -84,15 +93,18 @@ class ArticleListAndRetrieveTests(AuthenticatedAPITestCase):
 class ArticleSubscribedEndpointTests(AuthenticatedAPITestCase):
     def setUp(self):
         self.subscribed_article = Article.objects.create(
-            title='From my journalist', content='...', author=self.journalist, approved=True,
+            title='From my journalist', content='...',
+            author=self.journalist, approved=True,
         )
         self.publisher_article = Article.objects.create(
-            title='From publisher I follow', content='...', author=self.other_journalist,
+            title='From publisher I follow', content='...',
+            author=self.other_journalist,
             publisher=self.other_publisher, approved=True,
         )
         self.other_publisher.journalists.add(self.other_journalist)
         self.unrelated_article = Article.objects.create(
-            title='Unrelated', content='...', author=self.other_journalist, approved=True,
+            title='Unrelated', content='...',
+            author=self.other_journalist, approved=True,
         )
         self.reader.subscriptions_journalists.add(self.journalist)
         self.reader.subscriptions_publishers.add(self.other_publisher)
@@ -117,7 +129,9 @@ class ArticleSubscribedEndpointTests(AuthenticatedAPITestCase):
 class ArticleCreateTests(AuthenticatedAPITestCase):
     def test_journalist_can_create_an_article(self):
         self.authenticate(self.journalist)
-        response = self.client.post('/api/articles/', {'title': 'New piece', 'content': 'Body text'})
+        response = self.client.post(
+            '/api/articles/', {'title': 'New piece', 'content': 'Body text'},
+        )
         self.assertEqual(response.status_code, status.HTTP_201_CREATED, response.data)
         article = Article.objects.get(pk=response.data['id'])
         self.assertEqual(article.author, self.journalist)
@@ -125,18 +139,23 @@ class ArticleCreateTests(AuthenticatedAPITestCase):
 
     def test_reader_cannot_create_an_article(self):
         self.authenticate(self.reader)
-        response = self.client.post('/api/articles/', {'title': 'New piece', 'content': 'Body text'})
+        response = self.client.post(
+            '/api/articles/', {'title': 'New piece', 'content': 'Body text'},
+        )
         self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
 
     def test_editor_cannot_create_an_article(self):
         self.authenticate(self.editor)
-        response = self.client.post('/api/articles/', {'title': 'New piece', 'content': 'Body text'})
+        response = self.client.post(
+            '/api/articles/', {'title': 'New piece', 'content': 'Body text'},
+        )
         self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
 
-    def test_journalist_cannot_post_under_a_publisher_they_are_not_affiliated_with(self):
+    def test_journalist_cannot_post_under_a_publisher_not_affiliated_with(self):
         self.authenticate(self.journalist)
         response = self.client.post('/api/articles/', {
-            'title': 'New piece', 'content': 'Body text', 'publisher': self.other_publisher.pk,
+            'title': 'New piece', 'content': 'Body text',
+            'publisher': self.other_publisher.pk,
         })
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
 
@@ -146,11 +165,12 @@ class ArticleUpdateDeleteTests(AuthenticatedAPITestCase):
         self.article = Article.objects.create(
             title='Pending', content='...', author=self.journalist, approved=False,
         )
+        self.article_url = f'/api/articles/{self.article.pk}/'
 
     @patch('news.signals.requests.post')
     def test_editor_can_approve_an_article(self, mock_post):
         self.authenticate(self.editor)
-        response = self.client.patch(f'/api/articles/{self.article.pk}/', {'approved': True})
+        response = self.client.patch(self.article_url, {'approved': True})
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         self.article.refresh_from_db()
         self.assertTrue(self.article.approved)
@@ -158,22 +178,22 @@ class ArticleUpdateDeleteTests(AuthenticatedAPITestCase):
 
     def test_journalist_cannot_approve_their_own_article(self):
         self.authenticate(self.journalist)
-        response = self.client.patch(f'/api/articles/{self.article.pk}/', {'approved': True})
+        response = self.client.patch(self.article_url, {'approved': True})
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
 
     def test_author_can_edit_their_own_unapproved_article(self):
         self.authenticate(self.journalist)
-        response = self.client.patch(f'/api/articles/{self.article.pk}/', {'title': 'Edited title'})
+        response = self.client.patch(self.article_url, {'title': 'Edited title'})
         self.assertEqual(response.status_code, status.HTTP_200_OK)
 
     def test_a_different_journalist_cannot_edit_someone_elses_article(self):
         self.authenticate(self.other_journalist)
-        response = self.client.patch(f'/api/articles/{self.article.pk}/', {'title': 'Hijacked'})
+        response = self.client.patch(self.article_url, {'title': 'Hijacked'})
         self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
 
     def test_reader_cannot_edit_an_article(self):
         self.authenticate(self.reader)
-        response = self.client.patch(f'/api/articles/{self.article.pk}/', {'title': 'Nope'})
+        response = self.client.patch(self.article_url, {'title': 'Nope'})
         self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
 
     def test_editor_can_delete_any_article(self):
@@ -216,11 +236,21 @@ class NewsletterAPITests(AuthenticatedAPITestCase):
             'title': 'Another one', 'description': '...', 'articles': [self.article.pk],
         })
         self.assertEqual(response.status_code, status.HTTP_201_CREATED, response.data)
-        self.assertEqual(Newsletter.objects.get(pk=response.data['id']).author, self.journalist)
+        created = Newsletter.objects.get(pk=response.data['id'])
+        self.assertEqual(created.author, self.journalist)
+
+    def test_editor_cannot_create_a_newsletter(self):
+        self.authenticate(self.editor)
+        response = self.client.post(
+            '/api/newsletters/', {'title': 'Nope', 'description': '...'},
+        )
+        self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
 
     def test_reader_cannot_create_a_newsletter(self):
         self.authenticate(self.reader)
-        response = self.client.post('/api/newsletters/', {'title': 'Nope', 'description': '...'})
+        response = self.client.post(
+            '/api/newsletters/', {'title': 'Nope', 'description': '...'},
+        )
         self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
 
     def test_editor_can_delete_a_newsletter(self):
