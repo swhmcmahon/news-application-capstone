@@ -74,10 +74,19 @@ smoke-testing).
 ### 5. Run migrations and set up roles
 
 ```bash
-python3 manage.py makemigrations
 python3 manage.py migrate
-python3 manage.py create_groups      # creates the Reader/Editor/Journalist groups + permissions
 python3 manage.py createsuperuser    # for /admin/ - see "Publishers" below for why you need this
+```
+
+`migrate` also seeds the Reader/Editor/Journalist groups and their
+permissions (`news/migrations/0002_create_role_groups.py`), so there's no
+separate step to remember. If you ever need to re-apply them by hand -
+say after editing group permissions - there's still a command, which is
+idempotent and also re-syncs every existing user into the group matching
+their role:
+
+```bash
+python3 manage.py create_groups
 ```
 
 ### 6. Run the server
@@ -91,6 +100,24 @@ Then visit `http://127.0.0.1:8000/` and register as a **Reader**,
 [Planning/2_design_and_normalization.md](Planning/2_design_and_normalization.md)
 for how role-based permissions are enforced regardless of how the role
 was assigned.
+
+### Trying the full workflow
+
+To exercise the whole editorial cycle, register three accounts (one of
+each role), then:
+
+1. As the **Journalist**, click *Write article* and submit one. New
+   articles start unapproved and aren't publicly visible yet.
+2. As the **Editor**, open *Review queue* and click *Approve & publish*.
+   That fires the approval signal: subscribers are emailed (printed to
+   the `runserver` terminal by the console backend) and the article is
+   POSTed to `/api/approved/`.
+3. As the **Reader**, the article now appears under *All articles*. Visit
+   *Subscriptions*, subscribe to that journalist or publisher, and it
+   shows up in *My feed* too.
+4. Back as the **Journalist**, open the article and click *Edit* or
+   *Delete*. Editors can edit/delete any article; journalists only their
+   own.
 
 ## Publishers: assigning editors and journalists
 
@@ -171,12 +198,31 @@ USE_SQLITE=1 python -m sphinx -b html docs/source docs/build/html
 USE_SQLITE=1 python manage.py test news
 ```
 
-37 tests across `news/tests/`: model behaviour (role → group syncing,
-subscription clearing), the approval signal (email + `/api/approved/`
-POST, with `requests.post`/the mail backend mocked so nothing touches
-the network), and the REST API (auth, per-role CRUD permissions,
-the subscribed-articles filter, newsletters) - including both success
-and failure cases per the task's testing requirements.
+71 tests across `news/tests/`:
+
+- `test_models.py` - role → group syncing, subscription clearing.
+- `test_signals.py` - the approval signal (email + `/api/approved/`
+  POST), with `requests.post`/the mail backend mocked so nothing touches
+  the network, including the failure paths.
+- `test_api.py` - the REST API: auth, per-role CRUD permissions, the
+  subscribed-articles filter, newsletters.
+- `test_views.py` - the server-rendered views: who can reach the review
+  queue and approve, article/newsletter edit and delete, subscriptions,
+  plus an end-to-end write → approve → read → edit walkthrough.
+
+Both success and failure cases are covered per the task's testing
+requirements.
+
+## Code style
+
+The project follows Django's coding style, which allows up to 88
+characters per line (an explicit exception to PEP 8's 79). `setup.cfg`
+configures that limit, and the project is clean under:
+
+```bash
+pip install flake8
+flake8
+```
 
 ## Project layout
 
@@ -184,6 +230,9 @@ and failure cases per the task's testing requirements.
 NewsApp/               Django project settings/urls
 news/                   the app: models, views, forms, admin, signals,
                         serializers, API views/permissions, tests/
+news/groups.py          role groups + their permissions, and the helpers
+                        that keep each user in the group matching their
+                        role (shared by the migration and create_groups)
 news/templates/news/    this app's HTML templates (kept inside the app,
                         per Django's separation-of-concerns convention -
                         only base.html lives outside it)
@@ -195,6 +244,7 @@ docs/                   Sphinx source (docs/source) and built HTML docs
                         (docs/build/html)
 Dockerfile              self-contained (SQLite) container image
 requirements.txt
+setup.cfg               flake8 config (Django's 88-character line limit)
 run_dev.sh              convenience script: runs the dev server on SQLite
 ```
 

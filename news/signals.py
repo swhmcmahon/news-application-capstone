@@ -15,12 +15,12 @@ Two independent things happen here:
 import logging
 
 import requests
-from django.contrib.auth.models import Group
 from django.core.mail import send_mail
 from django.db.models.signals import Signal, post_save, pre_save
 from django.dispatch import receiver
 from django.urls import reverse
 
+from .groups import sync_user_group
 from .models import Article, CustomUser
 
 logger = logging.getLogger(__name__)
@@ -28,27 +28,22 @@ logger = logging.getLogger(__name__)
 # Fired once, only on the False -> True approval transition.
 article_approved = Signal()
 
-ROLE_TO_GROUP = {
-    CustomUser.Role.READER: 'Reader',
-    CustomUser.Role.EDITOR: 'Editor',
-    CustomUser.Role.JOURNALIST: 'Journalist',
-}
-
 
 @receiver(post_save, sender=CustomUser)
 def sync_role_group(sender, instance, **kwargs):
-    """Put the user in the group that matches their role, and no other."""
-    group_name = ROLE_TO_GROUP.get(instance.role)
-    if not group_name:
-        return
+    """Put the user in the group that matches their role, and no other.
+
+    :func:`news.groups.sync_user_group` creates the group if it's missing,
+    so an account can't end up with no permissions just because it was
+    created before the groups were seeded.
+    """
     try:
-        target_group = Group.objects.get(name=group_name)
-    except Group.DoesNotExist:
-        # `create_groups` hasn't been run yet (e.g. first migrate); skip.
-        return
-    other_group_names = [name for name in ROLE_TO_GROUP.values() if name != group_name]
-    instance.groups.remove(*Group.objects.filter(name__in=other_group_names))
-    instance.groups.add(target_group)
+        sync_user_group(instance)
+    except Exception:
+        # Only reachable before the auth tables exist (e.g. partway
+        # through a first migrate). Never block saving a user over it -
+        # the data migration and `create_groups` both re-sync everyone.
+        logger.exception('Could not sync group for user %s', instance.pk)
 
 
 @receiver(pre_save, sender=Article)

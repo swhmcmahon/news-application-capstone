@@ -11,9 +11,32 @@ Django's auto-generated model permissions:
 | Editor     | view, change, delete                          | view, change, delete                           |
 | Journalist | add, view, change, delete                     | add, view, change, delete                      |
 
+The groups are seeded by a data migration
+(`news/migrations/0002_create_role_groups.py`), so a plain `migrate` is
+enough - they can't be missing just because a setup command was skipped.
+`news/groups.py` holds the single definition of which permissions each
+group gets; the migration and the `create_groups` command both import it,
+so the two can't drift apart.
+
 `news/signals.py::sync_role_group` keeps a `CustomUser`'s group in sync
 with their `role` field on every save, so group membership can never
-drift from what the role says.
+drift from what the role says. If the group is somehow missing it is
+recreated rather than skipped, and `create_groups` re-syncs every
+existing user - so an account can't be left permanently without
+permissions because it was created before the groups existed.
+
+## Who can review and approve
+
+The task asks for the review queue to be reachable by "users with an
+Editor role **or** assigned to the Editor group", so
+`news/views.py::has_editor_access` accepts either (plus superusers, who
+Django already grants every permission).
+
+It deliberately does **not** gate on the `news.change_article`
+permission. Journalists hold that permission too - they can edit their
+own articles - so a permission-based check would have let a journalist
+open the queue and read everyone else's unpublished drafts. Checking for
+"is an editor" is both narrower and closer to what the task describes.
 
 Model-level permissions say *what kind of thing* a role can do; they
 don't know about *ownership* (e.g. "a journalist may only edit their own

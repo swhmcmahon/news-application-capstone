@@ -2,10 +2,13 @@
 review, and newsletters.
 """
 
+from functools import wraps
+
 from django.contrib import messages
 from django.contrib.auth import login
-from django.contrib.auth.decorators import login_required, permission_required
+from django.contrib.auth.decorators import login_required
 from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
+from django.core.exceptions import PermissionDenied
 from django.db.models import Q
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse, reverse_lazy
@@ -16,6 +19,41 @@ from django.views.generic import (
 
 from .forms import ArticleForm, NewsletterForm, RegisterForm
 from .models import Article, CustomUser, Newsletter, Publisher
+
+
+def has_editor_access(user):
+    """True for an editor, whether by role or by group membership.
+
+    The task asks for the review queue to be reachable by "users with an
+    Editor role or assigned to the Editor group", so either is enough -
+    and an account stays usable even if its group somehow doesn't match
+    its role. Superusers are included since Django already grants them
+    every permission.
+
+    Deliberately *not* a ``news.change_article`` permission check:
+    journalists hold that permission too (they can edit their own
+    articles), and they must not see other people's drafts in the queue.
+    """
+    return (
+        user.is_editor()
+        or user.groups.filter(name='Editor').exists()
+        or user.is_superuser
+    )
+
+
+def editor_required(view_func):
+    """Restrict a view to editors, raising 403 for everyone else."""
+
+    @wraps(view_func)
+    @login_required
+    def _wrapped(request, *args, **kwargs):
+        if not has_editor_access(request.user):
+            raise PermissionDenied(
+                'Only editors can review and approve articles.'
+            )
+        return view_func(request, *args, **kwargs)
+
+    return _wrapped
 
 
 def register(request):
@@ -146,21 +184,16 @@ class ArticleDeleteView(LoginRequiredMixin, UserPassesTestMixin, DeleteView):
         return super().form_valid(form)
 
 
-@login_required
-@permission_required('news.change_article', raise_exception=True)
+@editor_required
 def pending_review(request):
     """List unapproved articles for editors to review."""
     articles = Article.objects.filter(approved=False)
     return render(request, 'news/pending_review.html', {'articles': articles})
 
 
-@login_required
-@permission_required('news.change_article', raise_exception=True)
+@editor_required
 def approve_article(request, pk):
     """Mark an article approved, triggering the notification signal on save."""
-    if not request.user.is_editor():
-        messages.error(request, 'Only editors may approve articles.')
-        return redirect('news:pending_review')
     article = get_object_or_404(Article, pk=pk)
     if request.method == 'POST':
         article.approved = True
